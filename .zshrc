@@ -50,6 +50,9 @@ alias o="open ." # open current dir in file manager
 #alias man="tldr"
 
 alias m="make"
+alias myip="curl ifconfig.me; echo"
+alias loip="ifconfig | awk 'NR==66 { print $2 }'"
+alias loipa='ifconfig | grep "inet "'
 
 # docker
 alias dps="docker ps"
