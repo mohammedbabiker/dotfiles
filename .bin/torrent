@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+
+# Configuration
+REFRESH_RATE=0.5
+HOST="${1:-localhost:9091}" # Optional: pass custom host:port as first arg
+
+# 1. Pre-flight check: Is transmission-remote installed?
+if ! command -v transmission-remote >/dev/null 2>&1; then
+    echo "Error: 'transmission-remote' is not installed or not in your PATH." >&2
+    exit 1
+fi
+
+# 2. Cleanup function to restore terminal on exit (Ctrl+C, kill, etc.)
+cleanup() {
+    tput cnorm 2>/dev/null  # Show cursor
+    tput rmcup 2>/dev/null  # Exit alternate screen buffer
+    exit 0
+}
+trap cleanup EXIT INT TERM
+
+# 3. Enter alternate screen buffer & hide cursor
+tput smcup 2>/dev/null
+tput civis 2>/dev/null
+
+# 4. Main Loop
+while true; do
+    # Capture output AND stderr without printing directly
+    output=$(transmission-remote "$HOST" -l 2>&1)
+    status=$?
+
+    # Move cursor to top-left (0,0) instead of calling 'clear'
+    printf "\033[H"
+
+    # Header Bar
+    printf "Transmission Live Monitor | Host: %s %s | Ctrl+C to quit\033[K\n" "$HOST"
+    printf "%s\033[K\n" "--------------------------------------------------------------------------------"
+
+    if [[ $status -ne 0 ]]; then
+        # Clean Warning UI when daemon is down or unreachable
+        printf "\033[K\n"
+        printf "  [!] WARNING: Cannot connect to Transmission daemon\033[K\n"
+        printf "  Details: %s\033[K\n" "$output"
+        printf "  Retrying every %ss... (Make sure transmission-daemon is running)\033[K\n" "$REFRESH_RATE"
+    else
+        # Print torrent list line-by-line
+        while IFS= read -r line; do
+            if [[ "$line" == *Sum:* ]]; then
+                printf "%s\033[K\n" "--------------------------------------------------------------------------------"
+            fi
+            printf "%s\033[K\n" "$line"
+        done <<< "$output"
+    fi
+
+    # Clear anything left over below the new output (prevents ghost lines if a torrent is removed)
+    printf "\033[J"
+
+    sleep "$REFRESH_RATE"
+done
