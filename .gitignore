@@ -46,3 +46,7 @@ luac.out
 *.csv
 
 *.png
+
+# Transmission
+.config/transmission-daemon/*
+!.config/transmission-daemon/settings.json
