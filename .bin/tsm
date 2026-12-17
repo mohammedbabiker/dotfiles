@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+# To check for configs file   "transmission-remote -si | grep -i 'config'"
+# Configs is start with brew  "/opt/homebrew/var/transmission/settings.json"
+# Configs is start with demon "/Users/name/Library/Application Support/transmission-daemon/settings.json"
+
+cmd="${1:-list}"
+shift 2>/dev/null || true
+
+case "$cmd" in
+    list|ls)       transmission-remote -l ;;
+    live|mon)      exec torrent "$@" ;;
+    add)           transmission-remote --add "$1" ;;
+    pause|stop)    transmission-remote -t "${1:-all}" --stop ;;
+    start|resume)  transmission-remote -t "${1:-all}" --start ;;
+    info)          transmission-remote -t "$1" --info ;;
+    peers)         transmission-remote -t "$1" --reannounce ;;
+    remove|rm)     transmission-remote -t "$1" --remove ;;
+    purge)
+        if [[ -z "$1" ]]; then
+            echo "Usage: tsm purge <id|all>" >&2
+            exit 1
+        fi
+
+        if [[ "$1" == "all" ]]; then
+            prompt="Permanently delete ALL torrents and their downloaded files? [y/N] "
+        else
+            name=$(transmission-remote -t "$1" --info 2>/dev/null | sed -n 's/^  Name: //p')
+            if [[ -z "$name" ]]; then
+                echo "Error: Torrent #$1 not found (or daemon is not running)." >&2
+                exit 1
+            fi
+            prompt="Permanently delete '$name' (#$1) and its files? [y/N] "
+        fi
+
+        read -r -p "$prompt" confirm
+        if [[ "$confirm" =~ ^[Yy]$ ]]; then
+            transmission-remote -t "$1" --remove-and-delete
+        else
+            echo "Cancelled."
+        fi
+        ;;
+    turtle-on)     transmission-remote --alt-speed ;;
+    turtle-off)    transmission-remote --no-alt-speed ;;
+    daemon)
+	if pid=$(pgrep -x transmission-daemon); then
+            echo "Transmission daemon is already running (PID $pid)."
+            exit 0
+        fi
+
+        nohup transmission-daemon --foreground \
+            -g "$HOME/.config/transmission-daemon" \
+            >/tmp/transmission-daemon.log 2>&1 &
+        disown
+        echo "Transmission daemon started (PID $!)."
+    ;;
+    quit)          killall transmission-daemon ;;
+    clean)
+        transmission-remote -l | awk '/100%.*Done/ {gsub(/\*/, "", $1); print $1}' \
+            | while IFS= read -r id; do
+                [[ -n "$id" ]] && transmission-remote -t "$id" --remove
+            done
+        ;;
+    *)
+        echo "Usage: tsm [list|live|add|pause|start|info|peers|remove|purge|clean|turtle-on|turtle-off|daemon|quit]" >&2
+        exit 1
+        ;;
+esac
