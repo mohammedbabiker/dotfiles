@@ -1,0 +1,64 @@
+#compdef tsm
+
+_tsm_torrents() {
+    local -a torrents
+    local line id name
+
+    # Fetch live torrent IDs and names (fails silently if daemon is stopped)
+    while IFS= read -r line; do
+        id="${line%% *}"
+        id="${id%\*}" # strip trailing '*' if torrent has an error
+        # Extract the torrent name (everything after the Status column)
+        name=$(echo "$line" | awk '{for(i=10;i<=NF;i++) printf "%s ", $i; print ""}' | sed 's/[[:space:]]*$//')
+        [[ "$id" =~ ^[0-9]+$ ]] && torrents+=("${id}:${name}")
+    done < <(transmission-remote -l 2>/dev/null | sed '1d;$d')
+
+    if [[ "$1" == "with-all" ]]; then
+        torrents+=("all:All torrents")
+    fi
+
+    _describe -t torrents 'torrent ID' torrents
+}
+
+_tsm() {
+    local -a commands
+    commands=(
+        'list:List all torrents'
+        'ls:List all torrents'
+        'live:Open the flicker-free live monitor'
+        'mon:Open the flicker-free live monitor'
+        'add:Add a magnet link or .torrent file'
+        'pause:Pause a torrent by ID (or all)'
+        'stop:Pause a torrent by ID (or all)'
+        'start:Resume a torrent by ID (or all)'
+        'resume:Resume a torrent by ID (or all)'
+        'info:Show detailed info for a torrent ID'
+        'peers:Force tracker re-announce for a torrent ID'
+        'remove:Remove torrent from list (keep files)'
+        'rm:Remove torrent from list (keep files)'
+        'purge:Remove torrent AND delete downloaded files'
+        'clean:Remove all 100% completed torrents'
+        'turtle-on:Enable bandwidth speed limit (alt-speed)'
+        'turtle-off:Disable bandwidth speed limit'
+        'daemon:Start transmission-daemon'
+        'quit:Kill transmission-daemon'
+    )
+
+    if (( CURRENT == 2 )); then
+        _describe -t commands 'tsm subcommand' commands
+    elif (( CURRENT == 3 )); then
+        case "$words[2]" in
+            add)
+                _files -g '*.torrent'
+                ;;
+            pause|stop|start|resume)
+                _tsm_torrents with-all
+                ;;
+            info|peers|remove|rm|purge)
+                _tsm_torrents
+                ;;
+        esac
+    fi
+}
+
+_tsm "$@"

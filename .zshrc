@@ -1,9 +1,13 @@
 # confirmations, etc.) must go above this block; everything else may go below.
 
+PATH=$PATH:$HOME/.bin
+
 # Load Homebrew's Zsh completions
 if type brew &>/dev/null; then
   FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
 fi
+
+fpath=("$HOME/.completions" $fpath)
 
 autoload -Uz compinit && compinit
 
