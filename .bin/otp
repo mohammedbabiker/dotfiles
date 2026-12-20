@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+if [[ -z "$1" ]]; then
+    echo "Usage: otp <name>" >&2
+    echo ""
+    pass ls otps 2>/dev/null || echo "No entries found in otps/"
+    exit 1
+fi
+
+exec pass otp "otps/$1" -c
