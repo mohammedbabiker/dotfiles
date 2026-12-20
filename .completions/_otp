@@ -1,0 +1,16 @@
+#compdef otp
+
+_otp() {
+    local otp_dir="${PASSWORD_STORE_DIR:-$HOME/.password-store}/otps"
+    local -a entries
+
+    if [[ -d "$otp_dir" ]]; then
+        # Grab all .gpg files under otps/, strip .gpg (:r) and the base path
+        entries=( "$otp_dir"/**/*.gpg(N:r) )
+        entries=( "${entries[@]#$otp_dir/}" )
+    fi
+
+    _describe -t otps 'OTP entry' entries
+}
+
+_otp "$@"
