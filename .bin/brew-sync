@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Restore with:
+# brew bundle install --file="$HOME/.dotfiles/Brewfile"
+
+set -euo pipefail
+
+DOTFILES="$HOME/.dotfiles"
+BREWFILE="$DOTFILES/Brewfile"
+
+brew bundle dump --force --file="$BREWFILE"
+echo "Updated $BREWFILE"
+
+if git -C "$DOTFILES" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$DOTFILES" diff --stat -- Brewfile
+fi
