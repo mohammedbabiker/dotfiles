@@ -7,7 +7,7 @@ if type brew &>/dev/null; then
   FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
 fi
 
-fpath=("$HOME/.completions" $fpath)
+fpath=("$HOME/.zsh/completions" $fpath)
 
 autoload -Uz compinit && compinit
 
@@ -50,7 +50,6 @@ alias bstart="brew services start"
 alias bstop="brew services stop"
 
 alias grep="grep --color=auto"
-alias o="open ." # open current dir in file manager
 #alias man="tldr"
 
 alias m="make"
@@ -84,7 +83,8 @@ eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 # Atuin
 #eval "$(atuin init zsh --disable-up-arrow)"
 
-source /Users/mohammedbabiker/dev/function/aliases.sh
+source "$HOME/dev/function/aliases.sh"
+source "$HOME/.zsh/functions.zsh"
 source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # default
