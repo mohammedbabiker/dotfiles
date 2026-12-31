@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 # Restore with:
-# brew bundle install --file="$HOME/.dotfiles/Brewfile"
+# brew bundle install --file="$HOME/.dotfiles/macos/brew/Brewfile"
 
 set -euo pipefail
 
 DOTFILES="$HOME/.dotfiles"
-BREWFILE="$DOTFILES/Brewfile"
+BREWFILE="$DOTFILES/macos/brew"
 
 brew bundle dump --force --file="$BREWFILE"
 echo "Updated $BREWFILE"
