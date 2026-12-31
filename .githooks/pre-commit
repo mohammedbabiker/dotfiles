@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Block macOS junk & local-only secrets/overrides
+blocked=$(git diff --cached --name-only | grep -E '(^\.DS_Store$|/\.DS_Store$|\.zshrc\.local$|\.zshrc\.loca$)' || true)
+if [[ -n "$blocked" ]]; then
+    echo "ERROR: Blocked file(s) staged:"
+    echo "$blocked"
+    exit 1
+fi
+
+# 2. Catch leftover merge conflict markers
+if ! git diff --cached --check >/dev/null; then
+    echo "ERROR: Conflict markers or trailing errors detected."
+    git diff --cached --check
+    exit 1
+fi
+
+# 3. Validate staged shell scripts
+while IFS= read -r file; do
+    [[ -f "$file" ]] || continue
+    bash -n "$file"
+done < <(git diff --cached --name-only -- '*.sh')
+
+# 4. Validate staged Lua files (if luac is installed)
+if command -v luac >/dev/null 2>&1; then
+    while IFS= read -r file; do
+        [[ -f "$file" ]] || continue
+        luac -p "$file"
+    done < <(git diff --cached --name-only -- '*.lua')
+fi
+
+# 5. Validate foot config on Arch (if staged and foot is installed)
+if command -v foot >/dev/null 2>&1 && git diff --cached --name-only | grep -q 'foot/foot\.ini$'; then
+    foot --check-config
+fi

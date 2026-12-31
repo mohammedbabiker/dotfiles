@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+remote="${1:-origin}"
+branch="$(git rev-parse --abbrev-ref HEAD)"
+
+# Fetch latest commits from remote (silently, no working tree changes)
+git fetch --quiet "$remote" "$branch" 2>/dev/null || exit 0
+
+remote_ref="$remote/$branch"
+git rev-parse --verify "$remote_ref" >/dev/null 2>&1 || exit 0
+
+# Count how many commits exist on remote that aren't in local yet
+behind="$(git rev-list --count "HEAD..$remote_ref")"
+
+if [[ "$behind" -gt 0 ]]; then
+    echo "ERROR: Your branch '$branch' is behind '$remote_ref' by $behind commit(s)."
+    echo "Run 'git pull --rebase' first, then push again."
+    exit 1
+fi

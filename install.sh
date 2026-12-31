@@ -39,3 +39,5 @@ case "$(uname -s)" in
     Linux)  stow_dir "$DOTFILES/arch" ;;
     *)      echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
 esac
+
+git -C "$DOTFILES" config core.hooksPath .githooks
