@@ -34,10 +34,8 @@ alias .2="cd ../.."
 alias .3="cd ../../.."
 alias .4="cd ../../../.."
 alias v="nvim"
-alias rns="systemctl --type=service --state=running"
 alias lsc='ls -l | wc -l' # count files in dir
 alias note="$EDITOR ~/Documents/notion/note.md"
-alias cache="du -sh /home/arch/.cache && du -sh /var/cache/pacman/pkg"
 alias zconf="vim ~/.zshrc"
 alias fzf="fzf --preview 'cat -n {}' | xargs -n 1 nvim"
 
@@ -103,9 +101,9 @@ export FZF_DEFAULT_COMMAND="fd --type file --follow --hidden --no-ignore --strip
 export FZF_COMPLETION_OPTS='--border --info=inline'
 
 # starship
-export STARSHIP_CONFIG=~/.config/starship/starship.toml
+#export STARSHIP_CONFIG=~/.config/starship/starship.toml
 
-eval "$(starship init zsh)"
+#eval "$(starship init zsh)"
 
 # Zoxide
 #eval "$(zoxide init zsh)"
