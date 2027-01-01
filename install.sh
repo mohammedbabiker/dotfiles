@@ -3,7 +3,7 @@ set -euo pipefail
 
 DOTFILES="$HOME/.dotfiles"
 HOME_PKGS=(git zsh vim shell docker brew bin) # Packages whose files belong directly in ~/
-SKIP_PKGS=(assets)       # Repo folders that should never be symlinked
+SKIP_PKGS=(assets) # Repo folders that should never be symlinked
 
 in_list() {
     local item="$1"; shift
@@ -30,14 +30,31 @@ stow_dir() {
     done
 }
 
+if [[ "$(uname -s)" == Linux && "${1:-}" == "--defaults" ]]; then
+    bash "$DOTFILES/arch/defaults.sh"
+fi
+
 # 1. Shared configs
 stow_dir "$DOTFILES/common"
 
 # 2. OS-specific configs
 case "$(uname -s)" in
-    Darwin) stow_dir "$DOTFILES/macos" ;;
-    Linux)  stow_dir "$DOTFILES/arch" ;;
+    Darwin) stow_dir "$DOTFILES/macos"
+    if [[ "${1:-}" == "--defaults" ]]; then
+            bash "$DOTFILES/macos/defaults.sh"
+    else
+            REMIND_DEFAULTS=1
+    fi
+    ;;
+    Linux)  stow_dir "$DOTFILES/arch"
+    [[ "${1:-}" == "--defaults" ]] || REMIND_DEFAULTS=1
+    ;;
     *)      echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
 esac
 
 git -C "$DOTFILES" config core.hooksPath .githooks
+
+if [[ "${REMIND_DEFAULTS:-0}" == 1 ]]; then
+    printf '\n\033[1;33m System defaults were NOT applied.\033[0m\n'
+    printf 'To apply them, run: bash "%s" --defaults\n' "$0"
+fi
