@@ -1,0 +1,27 @@
+{
+    "include": "~/.config/waybar/modules.jsonc",
+    "layer": "top",
+    "position": "top",
+    "height": 20,
+    "margin-left": 10,
+    "margin-right": 10,
+    "margin-top": 2,
+    "modules-left": [
+        "custom/menu",
+        "custom/github",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "hyprland/workspaces",
+        "custom/updater"
+    ],
+    "modules-right": [
+        "tray",
+        "pulseaudio",
+        "pulseaudio#microphone",
+        "network",
+        "clock",
+        "idle_inhibitor",
+        "custom/power"
+    ]
+}
